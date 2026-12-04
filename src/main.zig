@@ -1,8 +1,10 @@
 const std = @import("std");
 
+const read = @import("read.zig");
+
 const print = std.debug.print;
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
     print("Brainfuck interpreter in zig v.17!!!\n", .{});
     // an array of 30000 bytes
     // which is all 0
@@ -13,7 +15,8 @@ pub fn main() !void {
 
     // a BF program as a string
     // so "+" should repeat 65 times
-    const program = "++++++++[>++++++++<-]>+.";
+    const program = try read.readFile(init, "src/test.bf");
+    defer init.gpa.free(program);
 
     // program counter
     var pc: usize = 0;
@@ -25,7 +28,7 @@ pub fn main() !void {
             '-' => tape[pointer] -%= 1,
             '>' => pointer += 1,
             '<' => pointer -= 1,
-            '.' => print("{s}", .{tape[pointer .. pointer + 1]}),
+            '.' => print("{s}\n", .{tape[pointer .. pointer + 1]}),
 
             '[' => if (tape[pointer] == 0) {
                 var depth: usize = 1;
