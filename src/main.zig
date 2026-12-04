@@ -27,6 +27,32 @@ fn checkBrackets(program: []const u8) !void {
     }
 }
 
+// jump table
+fn buildJumps(allocator: std.mem.Allocator, program: []const u8) ![]usize {
+    const jumps = try allocator.alloc(usize, program.len);
+    errdefer allocator.free(jumps);
+
+    const stack = try allocator.alloc(usize, program.len);
+    defer allocator.free(stack);
+
+    var sp: usize = 0;
+    for (program, 0..) |c, i| {
+        if (c == '[') {
+            stack[sp] = i;
+            sp += 1;
+        }
+
+        if (c == ']') {
+            sp -= 1;
+            const open = stack[sp];
+            jumps[open] = i;
+            jumps[i] = open;
+        }
+    }
+
+    return jumps;
+}
+
 pub fn main(init: std.process.Init) !void {
     print("Brainfuck interpreter in zig v.17!!!\n", .{});
     // an array of 30000 bytes
@@ -44,6 +70,9 @@ pub fn main(init: std.process.Init) !void {
     // check for open bracktes (give error)
     try checkBrackets(program);
 
+    const jumps = try buildJumps(init.gpa, program);
+    defer init.gpa.free(jumps);
+
     // program counter
     var pc: usize = 0;
     // const program = "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++.";
@@ -57,33 +86,10 @@ pub fn main(init: std.process.Init) !void {
             '.' => print("{s}", .{tape[pointer .. pointer + 1]}),
 
             '[' => if (tape[pointer] == 0) {
-                var depth: usize = 1;
-                while (depth > 0) {
-                    pc += 1;
-                    if (program[pc] == '[') {
-                        depth += 1;
-                    }
-
-                    if (program[pc] == ']') {
-                        depth -= 1;
-                    }
-                }
+                pc = jumps[pc];
             },
-
-            ']' => if (tape[pointer] != 0) {
-                var depth: usize = 1;
-
-                while (depth > 0) {
-                    pc -= 1;
-
-                    if (program[pc] == ']') {
-                        depth += 1;
-                    }
-
-                    if (program[pc] == '[') {
-                        depth -= 1;
-                    }
-                }
+            ']' => if (tape[pointer] == 0) {
+                pc = jumps[pc];
             },
 
             else => {},
