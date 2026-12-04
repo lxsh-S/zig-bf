@@ -4,6 +4,29 @@ const read = @import("read.zig");
 
 const print = std.debug.print;
 
+// check for openbrackets
+fn checkBrackets(program: []const u8) !void {
+    var depth: usize = 0;
+
+    for (program) |c| {
+        if (c == '[') {
+            depth += 1;
+        }
+
+        if (c == ']') {
+            if (depth == 0) {
+                if (depth == 0) {
+                    return error.UnmatchedClose;
+                }
+            }
+            depth -= 1;
+        }
+    }
+    if (depth != 0) {
+        return error.UnmatchedOpen;
+    }
+}
+
 pub fn main(init: std.process.Init) !void {
     print("Brainfuck interpreter in zig v.17!!!\n", .{});
     // an array of 30000 bytes
@@ -18,6 +41,9 @@ pub fn main(init: std.process.Init) !void {
     const program = try read.readFile(init, "src/test.bf");
     defer init.gpa.free(program);
 
+    // check for open bracktes (give error)
+    try checkBrackets(program);
+
     // program counter
     var pc: usize = 0;
     // const program = "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++.";
@@ -28,7 +54,7 @@ pub fn main(init: std.process.Init) !void {
             '-' => tape[pointer] -%= 1,
             '>' => pointer += 1,
             '<' => pointer -= 1,
-            '.' => print("{s}\n", .{tape[pointer .. pointer + 1]}),
+            '.' => print("{s}", .{tape[pointer .. pointer + 1]}),
 
             '[' => if (tape[pointer] == 0) {
                 var depth: usize = 1;
