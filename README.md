@@ -26,7 +26,7 @@ Examples provided
 ./zig-out/bin/zig_bf examples/mandelbrot.bf # TRY THIS FIRST!
 ```
 
-## Download form release page
+## Download from release page
 
 You get the compiled binary in the releases page [this](https://github.com/lxsh-S/zig-bf/releases/tag/v0.1).
 What I suggest you still is downlad the example files in the reposity and use it like this
