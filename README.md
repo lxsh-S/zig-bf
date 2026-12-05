@@ -29,6 +29,14 @@ Examples provided
 You get the compiled binary in the releases page [this](https://github.com/lxsh-S/zig-bf/releases/tag/v0.1).
 What I suggest you still is downlad the example files in the reposity and use it like this
 
+- First make the binary executable
+
+```
+chmod +x zig_bf
+```
+
+- Run with example files downloaded
+
 ```
 ./zig_bf hello.bf
 # or
