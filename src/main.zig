@@ -15,9 +15,7 @@ fn checkBrackets(program: []const u8) !void {
 
         if (c == ']') {
             if (depth == 0) {
-                if (depth == 0) {
-                    return error.UnmatchedClose;
-                }
+                return error.UnmatchedClose;
             }
             depth -= 1;
         }
@@ -62,9 +60,14 @@ pub fn main(init: std.process.Init) !void {
     // an index into the tape
     var pointer: usize = 0;
 
-    // a BF program as a string
-    // so "+" should repeat 65 times
-    const program = try read.readFile(init, "src/test.bf");
+    const args = try init.minimal.args.toSlice(init.arena.allocator());
+
+    if (args.len < 2) {
+        print("usage: zig-bf <file-name.bf>\n", .{});
+        return;
+    }
+
+    const program = try read.readFile(init, args[1]);
     defer init.gpa.free(program);
 
     // check for open bracktes (give error)
@@ -75,7 +78,6 @@ pub fn main(init: std.process.Init) !void {
 
     // program counter
     var pc: usize = 0;
-    // const program = "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++.";
 
     while (pc < program.len) : (pc += 1) {
         switch (program[pc]) {
@@ -88,7 +90,7 @@ pub fn main(init: std.process.Init) !void {
             '[' => if (tape[pointer] == 0) {
                 pc = jumps[pc];
             },
-            ']' => if (tape[pointer] == 0) {
+            ']' => if (tape[pointer] != 0) {
                 pc = jumps[pc];
             },
 
