@@ -1,5 +1,7 @@
 # zig-bf
 
+<img width="1920" height="1200" alt="2026-12-05-132535_hyprshot" src="https://github.com/user-attachments/assets/0c0ad8b8-df32-42fb-a459-66058be02559" />
+
 A small, simple brainfuck interpreter in zig.
 
 ## Build and Run
